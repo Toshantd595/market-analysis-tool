@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Analysis Tool - Production Quality Reports</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .competitor-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .competitor-input input {
+            flex: 1;
+        }
+
+        .competitor-input button {
+            padding: 12px 15px;
+            background: #f0f0f0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .competitor-input button:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+        }
+
+        .competitor-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 5px 5px 5px 0;
+            font-size: 0.9em;
+        }
+
+        .competitor-tag .remove {
+            margin-left: 8px;
+            cursor: pointer;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        button.analyze-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button.analyze-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button.analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status-message {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .results-data {
+            display: none;
+        }
+
+        .results-data.active {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .result-item p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .result-item strong {
+            color: #333;
+        }
+
+        .quality-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e8f5e9;
+            color: #27ae60;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .confidence-score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .report-downloads {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .download-btn {
+            padding: 12px 15px;
+            background: #f0f0f0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            border-radius: 6px;
+            color: #c0392b;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .api-status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .api-status h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .api-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.active {
+            background: #2ecc71;
+        }
+
+        .status-dot.inactive {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .report-downloads {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Market Analysis Tool</h1>
+            <p>Production-quality company market analysis with real data sources</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Input Form -->
+            <div class="card">
+                <h2>Analysis Configuration</h2>
+
+                <div class="api-status" id="apiStatus">
+                    <h4>Data Sources Status</h4>
+                    <div id="apiStatusList"></div>
+                </div>
+
+                <form id="analysisForm">
+                    <div class="form-group">
+                        <label for="company">Company Name</label>
+                        <input type="text" id="company" name="company" value="Times of India" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Competitors</label>
+                        <div class="competitor-input">
+                            <input type="text" id="competitorInput" placeholder="Add competitor name">
+                            <button type="button" onclick="addCompetitor()">Add</button>
+                        </div>
+                        <div id="competitorsList"></div>
+                    </div>
+
+                    <button type="submit" class="analyze-btn" id="analyzeBtn">
+                        🚀 Run Production Analysis
+                    </button>
+                </form>
+            </div>
+
+            <!-- Status/Results -->
+            <div class="card results-section" id="resultsSection">
+                <h2>Analysis Results</h2>
+
+                <div class="error-message" id="errorMessage"></div>
+
+                <div class="progress-container" id="progressContainer" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span class="loading-spinner"></span>
+                        <span id="progressText">Starting analysis...</span>
+                    </div>
+                </div>
+
+                <div class="results-data" id="resultsData">
+                    <div class="result-item">
+                        <h3>Analysis Metadata</h3>
+                        <p><strong>Company:</strong> <span id="resultCompany"></span></p>
+                        <p><strong>Analysis Date:</strong> <span id="resultTimestamp"></span></p>
+                        <p><span class="quality-badge" id="resultQuality"></span></p>
+                        <p><strong>Data Confidence Score:</strong></p>
+                        <div class="confidence-score" id="resultConfidence"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>📈 Market Analysis</h3>
+                        <div id="resultMarketAnalysis"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>🎯 Competitor Analysis</h3>
+                        <div id="resultCompetitorAnalysis"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>⚙️ Benchmarking</h3>
+                        <div id="resultBenchmarking"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>🔄 SWOT Analysis</h3>
+                        <div id="resultSWOT"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>✅ Feasibility & Recommendations</h3>
+                        <div id="resultFeasibility"></div>
+                    </div>
+
+                    <div class="result-item">
+                        <h3>📊 Financial Analysis</h3>
+                        <div id="resultFinancials"></div>
+                    </div>
+
+                    <div class="report-downloads">
+                        <button class="download-btn" onclick="downloadReport('json')">📄 JSON Report</button>
+                        <button class="download-btn" onclick="downloadReport('html')">🌐 HTML Report</button>
+                        <button class="download-btn" onclick="downloadReport('comprehensive')">📋 Full Report</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let competitors = ['The Hindu', 'Hindustan Times', 'The Indian Express', 'Economic Times', 'Deccan Chronicle'];
+        let currentAnalysisId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCompetitorsList();
+            loadAPIStatus();
+        });
+
+        // Load API configuration status
+        async function loadAPIStatus() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+
+                const statusList = document.getElementById('apiStatusList');
+                const apis = [
+                    { name: 'Claude API', status: config.apis_configured.claude },
+                    { name: 'NewsAPI', status: config.apis_configured.newsapi },
+                    { name: 'Wikipedia API', status: config.apis_configured.wikipedia },
+                    { name: 'Alpha Vantage', status: config.apis_configured.alphavantage }
+                ];
+
+                statusList.innerHTML = apis.map(api => `
+                    <div class="api-item">
+                        <span class="status-dot ${api.status ? 'active' : 'inactive'}"></span>
+                        <span>${api.name}</span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading API status:', error);
+            }
+        }
+
+        function addCompetitor() {
+            const input = document.getElementById('competitorInput');
+            const competitor = input.value.trim();
+
+            if (competitor && !competitors.includes(competitor)) {
+                competitors.push(competitor);
+                updateCompetitorsList();
+                input.value = '';
+            }
+        }
+
+        function removeCompetitor(name) {
+            competitors = competitors.filter(c => c !== name);
+            updateCompetitorsList();
+        }
+
+        function updateCompetitorsList() {
+            const list = document.getElementById('competitorsList');
+            list.innerHTML = competitors.map(c => `
+                <span class="competitor-tag">
+                    ${c}
+                    <span class="remove" onclick="removeCompetitor('${c}')">✕</span>
+                </span>
+            `).join('');
+        }
+
+        // Submit form
+        document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const company = document.getElementById('company').value.trim();
+            if (!company) {
+                showError('Please enter a company name');
+                return;
+            }
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company: company,
+                        competitors: competitors
+                    })
+                });
+
+                const data = await response.json();
+                currentAnalysisId = data.analysis_id;
+
+                showResults();
+                pollProgress(data.analysis_id);
+
+            } catch (error) {
+                showError('Error starting analysis: ' + error.message);
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        async function pollProgress(analysisId) {
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/status/${analysisId}`);
+                    const status = await response.json();
+
+                    updateProgress(status.progress, status.step);
+
+                    if (status.status === 'completed') {
+                        clearInterval(pollInterval);
+                        document.getElementById('analyzeBtn').disabled = false;
+                        displayResults(status.results);
+                    } else if (status.status === 'error') {
+                        clearInterval(pollInterval);
+                        showError('Analysis failed: ' + (status.error || 'Unknown error'));
+                        document.getElementById('analyzeBtn').disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 1000);
+        }
+
+        function updateProgress(progress, step) {
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = step || 'Processing...';
+        }
+
+        function showResults() {
+            const section = document.getElementById('resultsSection');
+            section.classList.add('active');
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('resultsData').classList.remove('active');
+            document.getElementById('errorMessage').classList.remove('active');
+        }
+
+        function displayResults(results) {
+            if (!results) return;
+
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('resultsData').classList.add('active');
+
+            // Metadata
+            document.getElementById('resultCompany').textContent = results.company;
+            document.getElementById('resultTimestamp').textContent = new Date(results.timestamp).toLocaleString();
+            document.getElementById('resultQuality').textContent = `Quality: ${results.data_quality}`;
+            document.getElementById('resultConfidence').textContent = (results.confidence_score * 100).toFixed(1) + '%';
+
+            // Analysis results
+            const analysis = results.analysis_summary;
+            if (analysis) {
+                document.getElementById('resultMarketAnalysis').innerHTML = formatAnalysisText(analysis.market_analysis);
+                document.getElementById('resultCompetitorAnalysis').innerHTML = formatAnalysisText(analysis.competitor_analysis);
+                document.getElementById('resultBenchmarking').innerHTML = formatAnalysisText(analysis.benchmarking);
+                document.getElementById('resultSWOT').innerHTML = formatAnalysisText(analysis.swot);
+                document.getElementById('resultFeasibility').innerHTML = formatAnalysisText(analysis.feasibility);
+                document.getElementById('resultFinancials').innerHTML = formatAnalysisText(analysis.financials);
+            }
+        }
+
+        function formatAnalysisText(text) {
+            if (!text) return '<p><em>No data available</em></p>';
+            return '<p>' + text.replace(/\n/g, '</p><p>') + '</p>';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+
+        function downloadReport(type) {
+            if (!currentAnalysisId) {
+                showError('No analysis available');
+                return;
+            }
+            window.location.href = `/api/report/${currentAnalysisId}/${type}`;
+        }
+    </script>
+</body>
+</html>

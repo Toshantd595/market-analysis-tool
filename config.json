@@ -1,0 +1,49 @@
+{
+  "apis": {
+    "claude": {
+      "api_key": "YOUR_ANTHROPIC_API_KEY_HERE",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096
+    },
+    "newsapi": {
+      "api_key": "YOUR_NEWSAPI_KEY_HERE",
+      "base_url": "https://newsapi.org/v2"
+    },
+    "google_news": {
+      "api_key": "YOUR_GOOGLE_NEWS_API_KEY_HERE",
+      "base_url": "https://gnews.io/api/v4"
+    },
+    "alpha_vantage": {
+      "api_key": "YOUR_ALPHA_VANTAGE_KEY_HERE",
+      "base_url": "https://www.alphavantage.co/query"
+    }
+  },
+  "scraping": {
+    "timeout": 10,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    },
+    "enabled": true
+  },
+  "cache": {
+    "enabled": true,
+    "ttl_hours": 24
+  },
+  "company": {
+    "name": "Times of India",
+    "country": "India",
+    "industry": "Media and News Publishing"
+  },
+  "competitors": [
+    "The Hindu",
+    "Hindustan Times",
+    "The Indian Express",
+    "Economic Times",
+    "Deccan Chronicle"
+  ],
+  "data_sources": {
+    "crunchbase": "https://www.crunchbase.com",
+    "newsapi": "newsapi.org",
+    "industry_reports": []
+  }
+}
